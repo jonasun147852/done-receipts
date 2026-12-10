@@ -1,0 +1,14 @@
+{
+  "name": "done-receipts",
+  "description": "Single-plugin marketplace for done-receipts, a Stop hook that checks completion claims against tool actions.",
+  "owner": {
+    "name": "Junlong Zhu"
+  },
+  "plugins": [
+    {
+      "name": "done-receipts",
+      "source": "./done-receipts",
+      "description": "Checks English and Chinese completion statements against successful tool actions in the current turn before Claude stops."
+    }
+  ]
+}

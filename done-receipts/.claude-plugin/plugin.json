@@ -1,0 +1,25 @@
+{
+  "name": "done-receipts",
+  "description": "Checks English and Chinese completion statements against successful tool actions in the current turn before Claude stops.",
+  "author": {
+    "name": "Junlong Zhu"
+  },
+  "version": "0.1.0",
+  "license": "MIT",
+  "network": {
+    "hosts": []
+  },
+  "homepage": "https://github.com/jonasun147852/done-receipts",
+  "repository": "https://github.com/jonasun147852/done-receipts",
+  "documentationUrl": "https://github.com/jonasun147852/done-receipts/blob/main/done-receipts/README.md",
+  "supportUrl": "https://github.com/jonasun147852/done-receipts/issues",
+  "privacyPolicyUrl": "https://github.com/jonasun147852/done-receipts/blob/main/done-receipts/PRIVACY.md",
+  "keywords": [
+    "hooks",
+    "stop-hook",
+    "verification",
+    "git",
+    "testing"
+  ],
+  "icon": "./icon.png"
+}

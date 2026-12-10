@@ -1,0 +1,2 @@
+{"type": "user", "message": {"role": "user", "content": "Please finish the example."}, "origin": {"kind": "human"}}
+{"type": "user", "message": {"role": "user", "content": "Please finish the example."}, "origin": {"kind": "human"}, "sessionId": "other"}

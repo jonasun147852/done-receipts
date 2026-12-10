@@ -1,0 +1,2 @@
+{"type": "user", "message": {"role": "user", "content": "Please finish the example."}, "origin": {"kind": "human"}}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "c1", "name": "Bash", "input": {"command": "git commit -m \"Update guide\""}}]}}
