@@ -35,7 +35,7 @@ In Claude Code, add this repository as a marketplace, then install the plugin:
 /plugin install done-receipts@done-receipts
 ```
 
-It needs Python 3.8 or later on the PATH as `python3`. On Windows, check that `python3 --version` works in a terminal first.
+It needs Python 3.8 or later. The hook tries `python3`, then `python`, then `py -3`, and uses the first one that actually runs, so the Microsoft Store placeholder for `python3` on Windows doesn't stop it. On Windows it runs through Git Bash, which Git for Windows installs. If no Python is found, the check is skipped and Claude stops normally.
 
 It runs in Claude Code and Cowork. Hooks don't run in claude.ai chat, so it does nothing there.
 

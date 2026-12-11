@@ -11,8 +11,9 @@ HOOKS = json.loads((PLUGIN / "hooks/hooks.json").read_text(encoding="utf-8"))
 HOOK = HOOKS["hooks"]["Stop"][0]["hooks"][0]
 # Keep a space in the executable's script argument even in a checkout without one.
 ROOT_WITH_SPACE = FIXTURES / ".." / ".." / PLUGIN.name
-ARGV = [HOOK["command"]] + [arg.replace("${CLAUDE_PLUGIN_ROOT}", str(ROOT_WITH_SPACE))
-                          for arg in HOOK["args"]]
+# Claude Code runs a string-form hook with `sh -c` (Git Bash on Windows) after
+# replacing ${CLAUDE_PLUGIN_ROOT} as plain text, so the tests do the same.
+ARGV = ["sh", "-c", HOOK["command"].replace("${CLAUDE_PLUGIN_ROOT}", ROOT_WITH_SPACE.as_posix())]
 
 
 def row(role, content, **metadata):
@@ -412,7 +413,50 @@ def run_cases(path):
     return int(bool(failures))
 
 
+def launcher_cases():
+    """The launcher must skip a broken python3 and fall back, or skip quietly."""
+    import os
+    import shutil
+    import sys
+    event = json.dumps({"last_assistant_message": "I pushed the changes.",
+                        "transcript_path": str(HERE / "missing.jsonl")}).encode()
+    real = Path(sys.executable).resolve()
+    sh_dir = Path(shutil.which("sh")).parent
+    failures = []
+    with tempfile.TemporaryDirectory() as tmp:
+        bin_dir = Path(tmp)
+        # A python3 that exists but doesn't run, like the Windows Store placeholder.
+        (bin_dir / "python3").write_text("#!/bin/sh\nexit 9009\n", encoding="utf-8", newline="\n")
+        (bin_dir / "python3").chmod(0o755)
+        only_broken = os.pathsep.join([str(bin_dir), str(sh_dir)])
+        (bin_dir / "python").write_text(f'#!/bin/sh\nexec "{real.as_posix()}" "$@"\n',
+                                        encoding="utf-8", newline="\n")
+        (bin_dir / "python").chmod(0o755)
+        for name, path, expect_ran in (("broken python3, working python", os.pathsep.join(
+                [str(bin_dir), str(sh_dir)]), True), ("no working python", None, False)):
+            if path is None:
+                (bin_dir / "python").unlink()
+                path = only_broken
+            env = dict(os.environ, PATH=path)
+            env.pop("PYTHONHOME", None)
+            # The launcher reads stdin only through Python, so a run is visible as a clean exit
+            # with nothing printed (a missing transcript lets Claude stop) versus the skip notice.
+            process = subprocess.run(ARGV, input=event, capture_output=True, cwd=HERE, env=env,
+                                     timeout=20)
+            ok = process.returncode == 0 and process.stdout == b""
+            skipped = b"no Python 3.8+ found" in process.stderr
+            if not ok or skipped == expect_ran:
+                failures.append((name, f"rc={process.returncode} out={process.stdout!r} "
+                                       f"err={process.stderr!r}"))
+    for name, detail in failures:
+        print(f"FAIL launcher {name}: {detail}")
+    print(f"{2 - len(failures)}/2 launcher cases passed")
+    return failures
+
+
 def run():
+    if launcher_cases():
+        return 1
     FIXTURES.mkdir(exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=FIXTURES, suffix=".jsonl", delete=False) as tmp:
         path = Path(tmp.name)

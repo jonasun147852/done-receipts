@@ -11,7 +11,7 @@ The plugin lives in [done-receipts/](done-receipts/), and its [README](done-rece
 /plugin install done-receipts@done-receipts
 ```
 
-You'll need Python 3.8 or later available as `python3`.
+You'll need Python 3.8 or later. The hook tries `python3`, then `python`, then `py -3`, and uses the first one that runs.
 
 ## Tests
 
